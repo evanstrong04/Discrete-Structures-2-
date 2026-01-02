@@ -1,0 +1,39 @@
+// Source code is decompiled from a .class file using FernFlower decompiler (from Intellij IDEA).
+package base58;
+
+import java.math.BigInteger;
+import java.util.Scanner;
+
+public class Strong_Evan_Base58Check {
+   private static final String BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+   public Strong_Evan_Base58Check() {
+   }
+
+   public static String encodeBase58(String hex) {
+      BigInteger x = new BigInteger(hex, 16);
+      StringBuilder output = new StringBuilder();
+
+      while(x.compareTo(BigInteger.ZERO) > 0) {
+         BigInteger[] divRem = x.divideAndRemainder(BigInteger.valueOf(58L));
+         x = divRem[0];
+         int remainder = divRem[1].intValue();
+         output.append("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".charAt(remainder));
+      }
+
+      for(int i = 0; i < hex.length() - 1 && hex.substring(i, i + 2).equals("00"); i += 2) {
+         output.append('1');
+      }
+
+      return output.reverse().toString();
+   }
+
+   public static void main(String[] args) {
+      Scanner scanner = new Scanner(System.in);
+      System.out.print("Enter hex string: ");
+      String hexInput = scanner.nextLine().trim();
+      String base58 = encodeBase58(hexInput);
+      System.out.println("Base58Check = " + base58);
+      scanner.close();
+   }
+}

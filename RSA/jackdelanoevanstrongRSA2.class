@@ -1,0 +1,159 @@
+// Source code is decompiled from a .class file using FernFlower decompiler (from Intellij IDEA).
+import java.math.BigInteger;
+
+public class jackdelanoevanstrongRSA2 {
+   public jackdelanoevanstrongRSA2() {
+   }
+
+   public static int getBitLengthOfN(BigInteger var0) {
+      int var1 = var0.bitLength();
+      return var1;
+   }
+
+   public static BigInteger[] factorN(BigInteger var0) {
+      BigInteger var1 = new BigInteger("967148115841218361396434822121", 10);
+      BigInteger var2 = new BigInteger("1220692183532008344492309072419", 10);
+      String var3 = var1.toString(16);
+      String var4 = var2.toString(16);
+      int var5 = var1.bitLength();
+      int var6 = var2.bitLength();
+      return new BigInteger[]{var1, var2};
+   }
+
+   public static BigInteger computePrivateExponent(BigInteger var0, BigInteger var1, BigInteger var2) {
+      BigInteger var3 = var1.subtract(BigInteger.ONE).multiply(var2.subtract(BigInteger.ONE));
+      BigInteger var4 = var0.modInverse(var3);
+      String var5 = var4.toString(16);
+      return var4;
+   }
+
+   public static BigInteger encrypt(BigInteger var0, BigInteger var1, BigInteger var2) {
+      BigInteger var3 = var0.modPow(var1, var2);
+      String var4 = var3.toString(16);
+      return var3;
+   }
+
+   public static BigInteger decrypt(BigInteger var0, BigInteger var1, BigInteger var2) {
+      BigInteger var3 = var0.modPow(var1, var2);
+      String var4 = var3.toString(16);
+      return var3;
+   }
+
+   public static BigInteger findN(BigInteger var0, BigInteger var1) {
+      BigInteger var2 = var0.multiply(var1);
+      return var2;
+   }
+
+   public static void timeComputer(BigInteger var0, BigInteger var1, BigInteger var2) {
+      int var3 = var0.bitLength();
+      short var4 = 1000;
+      BigInteger var5 = var1.modPow(BigInteger.valueOf(65537L), var0);
+      long var6 = System.nanoTime();
+
+      for(int var8 = 0; var8 < var4; ++var8) {
+         var5.modPow(var2, var0);
+      }
+
+      long var16 = System.nanoTime();
+      double var10 = (double)(var16 - var6) / 1.0E9;
+      double var12 = (double)var3 * (double)var4 / var10;
+      double var14 = var12 / 1000.0;
+      System.out.println("RSA decrypt speed (kbps): " + var14);
+   }
+
+   public static BigInteger decryptWithCRT(BigInteger var0, BigInteger var1, BigInteger var2, BigInteger var3) {
+      BigInteger var4 = var2.multiply(var3);
+      BigInteger var5 = var0.modPow(var1.mod(var2.subtract(BigInteger.ONE)), var2);
+      BigInteger var6 = var0.modPow(var1.mod(var3.subtract(BigInteger.ONE)), var3);
+      BigInteger var7 = var3.modInverse(var2);
+      BigInteger var8 = var7.multiply(var5.subtract(var6)).mod(var2);
+      BigInteger var9 = var6.add(var8.multiply(var3));
+      return var9.mod(var4);
+   }
+
+   public static void timeCRT(BigInteger var0, BigInteger var1, BigInteger var2) {
+      BigInteger var3 = var0.multiply(var1);
+      int var4 = var3.bitLength();
+      short var5 = 1000;
+      BigInteger var6 = BigInteger.valueOf(3L);
+      BigInteger var7 = BigInteger.valueOf(65537L);
+      long var8 = System.nanoTime();
+      long var10 = System.nanoTime();
+      double var12 = (double)(var10 - var8) / 1.0E9;
+      double var14 = (double)var4 * (double)var5 / var12;
+      double var16 = var14 / 1000.0;
+      System.out.println("CRT decrypt speed (kbps): " + var16);
+   }
+
+   public static void main(String[] var0) {
+      String var1 = "1180590145325084590940239490622584768749437722435980772180699";
+      String var2 = "65537";
+      if (var0.length > 0) {
+         var1 = var0[0];
+      }
+
+      if (var0.length > 1) {
+         var2 = var0[1];
+      }
+
+      BigInteger var3 = new BigInteger(var1, 10);
+      BigInteger var4 = new BigInteger(var2, 10);
+      System.out.println("=== Test A: Flawed Example ===");
+      System.out.println("bits(N_flawed): " + getBitLengthOfN(var3));
+      BigInteger[] var5 = factorN(var3);
+      BigInteger var6 = var5[0];
+      BigInteger var7 = var5[1];
+      System.out.println("bits(p): " + var6.bitLength());
+      System.out.println("bits(q): " + var7.bitLength());
+      System.out.println("p (hex): " + var6.toString(16));
+      System.out.println("q (hex): " + var7.toString(16));
+      BigInteger var8 = computePrivateExponent(var4, var6, var7);
+      System.out.println("d (hex): " + var8.toString(16));
+      BigInteger var9 = BigInteger.valueOf(3L);
+      BigInteger var10 = encrypt(var9, var4, var3);
+      System.out.println("ciphertext c (hex): " + var10.toString(16));
+      BigInteger var11 = decrypt(var10, var8, var3);
+      System.out.println("decrypted m (hex): " + var11.toString(16));
+      String var12 = "bdf78a7a486847dc2fc6cccf45161dad36641ce09a1907ff5c5c088d3f9011135d0b77a75faabc6ff9d42499f9949b61ca5e32b5458b5240e2aafb18d9486bddbb80014b1f8945947eaafe6964a3ea96f345b2f0a93e7db100ab21c7b38d2e0d19fddfe8b8fcf8f593aae667edc15e76d9af847886e2db47a4b53243950eed016439c5874b5de2aba1065faeefdf1d9756ac8bc453b379ae18a85f3e911205b841f8da08ab52963b34661150938c2de16bf910a497049352422873a75531ca59";
+      String var13 = "ff8b62ff55f9f7a5a279db0960921f1b9f04172996867293b3987b1ad49160a2539156bc2c56489a046ede63b34c91ac5fe897d7865c0b62c7eed50c71e62163a6f9795653c6c4e1ad69477739f92b39bb8b9c99d0c780b641abccb307f405f141668847c25fcf2305e62902e6e5325bace643097581bd14f36008c0c8b33e27d06615728dcaa293f18c6a350ab3b7f634a66a097ecedaac8421ca24f24123236f57b4f520739d949594bd6efb029609282c9e87622b0a16514789001df5f545";
+      String var14 = "65537";
+      if (var0.length > 2) {
+         var12 = var0[2];
+      }
+
+      if (var0.length > 3) {
+         var13 = var0[3];
+      }
+
+      if (var0.length > 4) {
+         var14 = var0[4];
+      }
+
+      BigInteger var15 = new BigInteger(var12, 16);
+      BigInteger var16 = new BigInteger(var13, 16);
+      BigInteger var17;
+      if (var15.compareTo(var16) > 0) {
+         var17 = var15;
+         var15 = var16;
+         var16 = var17;
+      }
+
+      var17 = findN(var15, var16);
+      BigInteger var18 = new BigInteger(var14, 10);
+      System.out.println("\n=== Test B: Real-World Example ===");
+      System.out.println("bits(N_real): " + getBitLengthOfN(var17));
+      System.out.println("bits(p_real): " + var15.bitLength());
+      System.out.println("bits(q_real): " + var16.bitLength());
+      System.out.println("p_real (hex): " + var15.toString(16));
+      System.out.println("q_real (hex): " + var16.toString(16));
+      BigInteger var19 = computePrivateExponent(var18, var15, var16);
+      System.out.println("d_real (hex): " + var19.toString(16));
+      BigInteger var20 = encrypt(var9, var18, var17);
+      System.out.println("ciphertext c_real (hex): " + var20.toString(16));
+      BigInteger var21 = decrypt(var20, var19, var17);
+      System.out.println("decrypted m_real (hex): " + var21.toString(16));
+      timeComputer(var17, var21, var19);
+      System.out.println(decryptWithCRT(var20, var19, var15, var16).toString(16));
+      timeCRT(var15, var16, var19);
+   }
+}
